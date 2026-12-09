@@ -1,61 +1,87 @@
 # Knowledge Base
 
 A static knowledge base built with [Docusaurus](https://docusaurus.io),
-published to GitHub Pages.
+published to GitHub Pages by GitHub Actions.
 
-## Commands
+**Live site:** <https://tanphanvt.github.io/knowledge-base/>
+**Repository:** <https://github.com/tanphanvt/knowledge-base>
+
+## Everyday workflow
+
+Edit content, then push. The Action builds and publishes automatically —
+there is no deploy command to run and no `gh-pages` branch to manage.
+
+```bash
+cd /home/deck/knowledge-base
+# edit files under docs/
+git add -A
+git commit -m "add runbook for deploys"
+git push
+```
+
+The site updates in about a minute. Watch a run:
+
+```bash
+gh run list --limit 3          # recent runs
+gh run watch                   # follow the latest one
+```
+
+If a run fails, the site keeps serving the last good build.
+
+## Local commands
 
 | Command | What it does |
 | --- | --- |
+| `npm install` | Install dependencies (already done) |
 | `npm start` | Dev server with live reload at http://localhost:3000 |
 | `npm run build` | Production build into `build/` |
 | `npm run serve` | Serve the built site locally |
-| `npm run deploy` | Build and push `build/` to the `gh-pages` branch |
+
+Check a change the same way CI does before pushing:
+
+```bash
+npm run build
+```
+
+Broken links fail the build, so typos are caught before they go live.
 
 ## Add content
 
-Put Markdown files under `docs/`. Folders become sidebar categories;
-`sidebar_position` in front matter sets the order. The in-site guide
-`docs/guides/adding-a-page.md` walks through it.
+Put Markdown (`.md` or `.mdx`) files under `docs/`. Folders become sidebar
+categories; `sidebar_position` in front matter sets the order. The in-site
+guide at `docs/guides/adding-a-page` walks through it.
 
-## GitHub Pages: one-time setup
+Site settings live in `docusaurus.config.js`: title, tagline, navbar,
+footer, and the `url` / `baseUrl` pair that must match where the site is
+served.
 
-1. The repository already exists: `tanphanvt/knowledge-base` (public).
+## How deploying works
 
-2. **The config is already set for that address** in `docusaurus.config.js`:
-   - `url`: `https://tanphanvt.github.io`
-   - `baseUrl`: `/knowledge-base/`
-   - `organizationName`: `tanphanvt`
-   - `projectName`: `knowledge-base`
+`.github/workflows/deploy.yml` runs on every push to `main`:
 
-   If you rename the repository, update `baseUrl` and `projectName` to the
-   new name. For a user site (repository named `tanphanvt.github.io`), use
-   `url: 'https://tanphanvt.github.io'` and `baseUrl: '/'` instead.
+1. `npm ci` then `npm run build`
+2. Uploads `build/` as a Pages artifact
+3. `actions/deploy-pages@v4` publishes it
 
-3. **Push the source:**
+`.github/workflows/test-deploy.yml` builds pull requests without deploying,
+so a broken change is caught before merge.
 
-   ```bash
-   git init
-   git add -A
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/tanphanvt/knowledge-base.git
-   git push -u origin main
-   ```
+GitHub Pages is configured for **Actions** publishing (Settings → Pages →
+Source: GitHub Actions). No branch holds the built files.
 
-4. **Deploy:**
+## Renaming or moving the site
 
-   ```bash
-   npm run deploy
-   ```
+Change all four together in `docusaurus.config.js`:
 
-   This builds the site and pushes `build/` to the `gh-pages` branch.
-   It uses your git credentials (SSH key), or set `USESSH=true`,
-   `GIT_USER`, and `GITPASS` (personal access token) for token auth.
+| Field | Value |
+| --- | --- |
+| `url` | `https://tanphanvt.github.io` |
+| `baseUrl` | `/<repo-name>/` — must match the repository name |
+| `organizationName` | `tanphanvt` |
+| `projectName` | the repository name |
 
-5. **Enable Pages:** repository **Settings → Pages → Build and deployment →
-   Source: Deploy from a branch → `gh-pages`**.
+For a user site (repository named `tanphanvt.github.io`), use
+`url: 'https://tanphanvt.github.io'` and `baseUrl: '/'`.
 
-The site then appears at `https://tanphanvt.github.io/knowledge-base/`.
-After the first deploy, re-run `npm run deploy` (or wire the same command
-into a GitHub Action) to publish updates.
+A custom domain needs a `CNAME` file in `static/`, DNS records at your
+registrar, and `baseUrl: '/'`.
