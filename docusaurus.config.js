@@ -1,0 +1,116 @@
+// @ts-check
+// `@type` JSDoc annotations allow editor autocompletion and type checking
+// (when paired with `@ts-check`).
+// There are various equivalent ways to declare your Docusaurus config.
+// See: https://docusaurus.io/docs/api/docusaurus-config
+
+import {themes as prismThemes} from 'prism-react-renderer';
+
+// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+/** @type {import('@docusaurus/types').Config} */
+const config = {
+  title: 'Knowledge Base',
+  tagline: 'Everything your team needs to know, in one place',
+  favicon: 'img/favicon.ico',
+
+  // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
+  future: {
+    v4: true, // Improve compatibility with the upcoming Docusaurus v4
+  },
+
+  // Production address of this site on GitHub Pages.
+  // If you rename the repository, update baseUrl and projectName too.
+  url: 'https://tanphanvt.github.io',
+  baseUrl: '/knowledge-base/',
+
+  // GitHub Pages deployment config, used by `npm run deploy`.
+  organizationName: 'tanphanvt',
+  projectName: 'knowledge-base',
+
+  // GitHub Pages adds trailing slashes to URLs by default; set this
+  // explicitly so generated links match the deployed URLs.
+  // See https://docusaurus.io/docs/deployment#deploying-to-github-pages
+  trailingSlash: false,
+
+  onBrokenLinks: 'throw',
+
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en'],
+  },
+
+  presets: [
+    [
+      'classic',
+      /** @type {import('@docusaurus/preset-classic').Options} */
+      ({
+        docs: {
+          sidebarPath: './sidebars.js',
+          // "Edit this page" links point at the source branch:
+          editUrl:
+            'https://github.com/tanphanvt/knowledge-base/edit/main/',
+        },
+        blog: false, // knowledge base: no blog
+        theme: {
+          customCss: './src/css/custom.css',
+        },
+      }),
+    ],
+  ],
+
+  themeConfig:
+    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
+    ({
+      // Replace with your project's social card
+      image: 'img/docusaurus-social-card.jpg',
+      colorMode: {
+        respectPrefersColorScheme: true,
+      },
+      navbar: {
+        title: 'Knowledge Base',
+        logo: {
+          alt: 'Knowledge Base Logo',
+          src: 'img/logo.svg',
+        },
+        items: [
+          {
+            type: 'docSidebar',
+            sidebarId: 'docsSidebar',
+            position: 'left',
+            label: 'Docs',
+          },
+          {
+            href: 'https://github.com/tanphanvt/knowledge-base',
+            label: 'GitHub',
+            position: 'right',
+          },
+        ],
+      },
+      footer: {
+        style: 'dark',
+        links: [
+          {
+            title: 'Docs',
+            items: [
+              {
+                label: 'Welcome',
+                to: '/docs/intro',
+              },
+              {
+                label: 'Adding a page',
+                to: '/docs/guides/adding-a-page',
+              },
+            ],
+          },
+        ],
+        copyright: `Copyright © ${new Date().getFullYear()} Knowledge Base. Built with Docusaurus.`,
+      },
+      prism: {
+        theme: prismThemes.github,
+        darkTheme: prismThemes.dracula,
+      },
+    }),
+};
+
+export default config;
