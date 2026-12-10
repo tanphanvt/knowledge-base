@@ -40,7 +40,13 @@ const config = {
     locales: ['en'],
   },
 
+  // Mermaid diagrams inside documents. The sti diagrams use mermaid fences.
+  markdown: {
+    mermaid: true,
+  },
+
   themes: [
+    '@docusaurus/theme-mermaid',
     // Offline search: the index is built into the static files, so it needs
     // no account and no server. Shortcut: Ctrl+K (Cmd+K on macOS).
     [
