@@ -40,6 +40,22 @@ const config = {
     locales: ['en'],
   },
 
+  themes: [
+    // Offline search: the index is built into the static files, so it needs
+    // no account and no server. Shortcut: Ctrl+K (Cmd+K on macOS).
+    [
+      '@easyops-cn/docusaurus-search-local',
+      /** @type {import("@easyops-cn/docusaurus-search-local").PluginOptions} */
+      ({
+        hashed: true,
+        language: ['en'],
+        indexBlog: false, // no blog in this site
+        highlightSearchTermsOnTargetPage: true,
+        searchResultLimits: 8,
+      }),
+    ],
+  ],
+
   presets: [
     [
       'classic',
@@ -99,7 +115,7 @@ const config = {
               },
               {
                 label: 'Adding a page',
-                to: '/docs/guides/adding-a-page',
+                to: '/docs/how-to/adding-a-page',
               },
             ],
           },

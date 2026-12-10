@@ -3,10 +3,16 @@
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 /**
- * The sidebar is generated from the docs/ folder structure:
- * every folder becomes a category, and `sidebar_position` in a page's
- * front matter controls its order. Add more sidebars here if you
- * want several independently ordered sections.
+ * The sidebar is generated from the docs/ folder structure.
+ *
+ * - Each folder under docs/ becomes a category.
+ * - A folder's `_category_.json` sets its sidebar label, its `position`
+ *   among sibling categories, and an optional category index page.
+ * - `sidebar_position` in a page's front matter orders pages within a
+ *   category.
+ *
+ * So adding a folder needs no edit here. Declare another key beside
+ * `docsSidebar` only if you want a second, independently ordered section.
  *
  * @type {import('@docusaurus/plugin-content-docs').SidebarsConfig}
  */
