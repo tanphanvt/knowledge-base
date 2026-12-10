@@ -1,0 +1,85 @@
+---
+sidebar_position: 2
+sidebar_label: Measure query cost safely
+---
+
+# Measure PostgreSQL query cost safely
+
+:::caution[Validate before use]
+This page comes from one project's live runbook. Check every command against your own versions and your own backup before you run it on a server.
+:::
+
+## When to use this
+
+Use this procedure when you need to identify costly queries under real application data and load. Compare measurements before and after a change instead of guessing which safeguard or query causes delay.
+
+## Before you start
+
+You need database administration access, a verified backup, and an approved maintenance window. The procedure changes server settings. `shared_preload_libraries` requires a server restart, which interrupts database connections. Check the PostgreSQL documentation for your deployed version before applying settings. TODO(owner): verify against current PostgreSQL documentation for the version requirements and setting behavior described on this page.
+
+**Privacy check: disable bind-parameter logging before enabling any other setting.** The `asyncpg` driver sends query values as bind parameters. PostgreSQL can write those values to its log. They can contain email addresses, names, or record contents. First run:
+
+```sql
+ALTER SYSTEM SET log_parameter_max_length = 0;
+SELECT pg_reload_conf();
+SHOW log_parameter_max_length;
+```
+
+Confirm that the displayed value is `0` before you enable query logging or other observability settings. TODO(owner): verify the setting name, supported versions, and reload behavior against current PostgreSQL documentation.
+
+## Steps
+
+1. **Preserve the current preload list.** Check its value before changing it:
+
+   ```sql
+   SHOW shared_preload_libraries;
+   ```
+
+   If it is not empty, retain every existing library and add `pg_stat_statements`. Do not replace the list with only the new entry. Use the combined comma-separated list in the next step. If it is empty, use only `pg_stat_statements`.
+
+2. **Set up query statistics and slow-query logging.** Replace `<existing libraries>` with the current list, when needed. Replace the example duration with a value that suits your workload:
+
+   ```sql
+   ALTER SYSTEM SET shared_preload_libraries = '<existing libraries>,pg_stat_statements';
+   ALTER SYSTEM SET log_min_duration_statement = '500ms';
+   ```
+
+   The `500ms` value is an example starting point, not a universal threshold. `shared_preload_libraries` takes effect after a restart. `log_min_duration_statement` takes effect after a configuration reload. TODO(owner): verify these parameter behaviors against current PostgreSQL documentation.
+
+3. **Restart the server in the approved window.** Take a backup first. The restart can interrupt active requests and connections. Applications may reconnect, but requests in flight can fail. Then create the extension in the `postgres` database:
+
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+   ```
+
+   Create it in the administrative database, not in an application schema. The statistics include a database identifier, so the view can report queries from multiple databases in the same cluster.
+
+4. **Check the settings and collect a baseline.** Confirm the active preload list, slow-query duration, and parameter-log limit. Run representative application traffic, then capture the statistics and slow-query log. Repeat the same workload after the change. Compare equivalent time windows and traffic; do not infer improvement from unrelated periods.
+
+## Verify
+
+Read `pg_stat_statements` and sort by `total_exec_time` to find statements that consume the most total execution time. Sort by `mean_exec_time` to find statements with the highest average execution time. These rankings can differ. Review call counts and row counts with both measures. For example:
+
+```sql
+SELECT d.datname, s.calls, s.total_exec_time, s.mean_exec_time,
+       s.rows, s.query
+FROM pg_stat_statements AS s
+JOIN pg_database AS d ON d.oid = s.dbid
+WHERE d.datname = 'app_prod'
+ORDER BY s.total_exec_time DESC
+LIMIT 20;
+```
+
+A normal result includes query text, call counts, execution-time measures, and row counts. Constants in query text are represented as placeholders, rather than the original user values. TODO(owner): verify the view columns and query-normalization behavior against current PostgreSQL documentation for the deployed version. Confirm that the database names and query shapes match the workload you tested. Slow-query entries should appear in the PostgreSQL log only for statements that meet the configured duration. TODO(owner): verify the `pg_stat_statements` column names against current PostgreSQL documentation for the deployed version.
+
+For a clean before-and-after comparison, reset the collected statistics immediately before the baseline window, then wait through a representative period. Repeat the reset and collection process for the comparison window. A reset discards the previous statistics, so save any results you still need first. Compare the same workload and time span.
+
+## Notes and gotchas
+
+The statistics cover the cluster, not only one application database. Filter by database when you interpret results, and do not assume that creating the extension in one database isolates its measurements. Slow-query logging can expose sensitive values unless parameter logging is disabled and verified first.
+
+Do not disable connection-pool pre-ping based on intuition. It adds a ping when an application borrows a connection, but it can help the application recover after a database restart or an idle firewall timeout. Measure that cost beside request latency before changing the setting. Compare the same routes and workload before and after any change.
+
+## Source
+
+Rewritten and translated from `sti` document `docs/operations/postgres-query-observability.md`.

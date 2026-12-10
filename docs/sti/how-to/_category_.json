@@ -1,0 +1,9 @@
+{
+  "label": "How to",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "title": "STI: how-to guides",
+    "description": "Task instructions from the project. Follow these top to bottom."
+  }
+}

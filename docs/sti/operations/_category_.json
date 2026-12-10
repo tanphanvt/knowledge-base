@@ -1,0 +1,9 @@
+{
+  "label": "Operations",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "title": "STI: operations",
+    "description": "Runbooks for the systems this project runs."
+  }
+}
