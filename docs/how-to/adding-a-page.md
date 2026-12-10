@@ -60,23 +60,6 @@ You have knowledge someone else needs, and you want it on the site.
    ...
    ```
 
-   **Use `.mdx`, not `.md`, for any page with a `:::` block.** Docusaurus
-   parses `.md` as CommonMark, and CommonMark has no directives. A `.md` page
-   builds without an error and prints the markers as text.
-
-   Write the title of an admonition in brackets:
-
-   ```mdx
-   :::caution[Validate before use]
-   Check every command against your own versions before you run it.
-   :::
-   ```
-
-   This site sets `future: { v4: true }` in `docusaurus.config.js`. That flag
-   turns off the older `:::caution Validate before use` form, which also
-   renders as literal text. Neither mistake fails the build, so open the
-   rendered page to check it.
-
 4. **Link related pages** with a path relative to the file, such as
    `[site commands](../reference/site-commands.md)`. A broken link fails the
    build, so typos surface before anything goes live.
