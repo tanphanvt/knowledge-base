@@ -22,7 +22,10 @@ Tài liệu nằm thư mục `sti-docs/` của trang, giữ đúng cây thư m�
 | [Tính năng](https://tanphanvt.github.io/knowledge-base/sti-docs/docs/features/) | Đặc tả từng tính năng |
 | [Vận hành](https://tanphanvt.github.io/knowledge-base/sti-docs/docs/operations/) | Runbook backup, sự cố, nâng cấp, phân quyền |
 | [Sơ đồ](https://tanphanvt.github.io/knowledge-base/sti-docs/docs/diagrams/README.md) | Sơ đồ tuần tự và ER |
-| [Bảo mật](https://tanphanvt.github.io/knowledge-base/sti-docs/docs/security/) | Rủi ro đã chấp nhận và báo cáo kiểm thử |
+
+Thư mục `docs/security/` **không** được đưa lên trang này, theo yêu cầu của
+chủ sở hữu. Một số tài liệu còn lại có dẫn liên kết tới thư mục đó; các liên
+kết này sẽ không mở được.
 
 ## Cách đọc
 
