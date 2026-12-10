@@ -1,0 +1,72 @@
+---
+sidebar_position: 5
+sidebar_label: Separate database roles
+---
+
+# Separate PostgreSQL roles by environment
+
+:::caution[Validate before use]
+This page comes from one project's live runbook. Check every command against your own versions and your own backup before you run it on a server.
+:::
+
+## When to use this
+
+Database operators should use separate application roles when several environments share a PostgreSQL cluster. This limits what a leaked application credential can reach and reduces the impact of a compromised application.
+
+## Before you start
+
+Take and verify a backup before changing database ownership or access. Use an administrative role for the change, and keep application credentials out of shell history and logs. Examples below use generic role and database names. Replace every password placeholder with a secret from your approved secret store. Do not use the placeholder as a password.
+
+Each environment must use only its own role. If an attacker obtains `app_uat`, that role can access the UAT database, but must not connect to `app_prod`. Separate roles limit cross-database access; they do not isolate environments that share a cluster, network, or administrator credentials. An application role that owns its database objects can still change or delete those objects. Consider a separate migration role if the application should have only data access.
+
+For backup preparation, see [PostgreSQL backup and restore](../operations/postgresql-backup-restore.mdx). For database design checks, see the [PostgreSQL schema checklist](../reference/postgresql-schema-checklist.md).
+
+## Steps
+
+1. **Prepare credentials before first initialization.** Create a distinct strong password for each role. Make the values available to the PostgreSQL container before its first start. Never put a real password in a page, command example, or connection string. The examples below show `<APP_DEV_PASSWORD>`, `<APP_UAT_PASSWORD>`, and `<APP_PROD_PASSWORD>` as placeholders only.
+
+2. **Create roles and assign database ownership.** Run the following as a PostgreSQL administrator. Supply each password through your secure deployment process; do not paste it into a public script.
+
+   ```sql
+   CREATE ROLE app_dev LOGIN PASSWORD '<APP_DEV_PASSWORD>';
+   CREATE ROLE app_uat LOGIN PASSWORD '<APP_UAT_PASSWORD>';
+   CREATE ROLE app_prod LOGIN PASSWORD '<APP_PROD_PASSWORD>';
+
+   ALTER DATABASE app_dev OWNER TO app_dev;
+   ALTER DATABASE app_uat OWNER TO app_uat;
+   ALTER DATABASE app_prod OWNER TO app_prod;
+   ```
+
+   If the roles or databases already exist, adapt the statements to your idempotent provisioning process. Do not overwrite existing secrets without coordinating the application configuration.
+
+3. **Remove the default cross-database connection path.** PostgreSQL grants `CONNECT` to `PUBLIC` by default in many setups. Revoke that grant on each application database, then grant access only to its matching role:
+
+   ```sql
+   REVOKE CONNECT ON DATABASE app_dev FROM PUBLIC;
+   REVOKE CONNECT ON DATABASE app_uat FROM PUBLIC;
+   REVOKE CONNECT ON DATABASE app_prod FROM PUBLIC;
+
+   GRANT CONNECT ON DATABASE app_dev TO app_dev;
+   GRANT CONNECT ON DATABASE app_uat TO app_uat;
+   GRANT CONNECT ON DATABASE app_prod TO app_prod;
+   ```
+
+   This blocks ordinary roles from connecting to unrelated databases. It does not constrain superusers, who retain administrative access. Check for other explicit grants and inherited role memberships that could restore access.
+
+4. **Configure each application.** Set its database connection to the matching role and database. Use a secret placeholder such as `<APP_UAT_PASSWORD>` in documentation, never a real connection string. Restart or reload the application through your deployment process so it uses the new credentials.
+
+## Verify
+
+Connect to each database as its matching role and confirm that a simple query succeeds. Then test the negative case: connect as `app_uat` to `app_prod`. PostgreSQL must deny the connection with a permission error. Repeat in the other direction with `app_prod` against `app_uat`, and test development against the protected databases if those environments share the cluster. A successful cross-environment connection means the isolation is incomplete.
+
+As an administrator, also inspect each database owner and its `CONNECT` privileges. Confirm that each owner matches its application role and that no unintended role or `PUBLIC` has access. Review role memberships and explicit database grants, not only the expected application credentials.
+
+## Notes and gotchas
+
+A container initialization script may fail after PostgreSQL has initialized its data directory. On its next start, the container sees an initialized volume and does not rerun scripts from `docker-entrypoint-initdb.d`. The databases or roles may therefore remain partly configured, while backend connections fail. Check the first-start container logs for the script error. Then inspect which roles, databases, and grants exist; do not assume the script completed or will retry automatically.
+
+To recover, correct the missing environment values, start the existing database volume, and run the hardening or initialization script manually as an administrator. Verify every role, owner, grant, and connection test afterward. Do not delete the volume as a shortcut: that removes its data. A safer process checks all required passwords before the first database startup and makes the script safe to rerun.
+
+## Source
+
+Rewritten and translated from `sti` document `docs/operations/postgres-role-separation.md`. Project-specific role names, database names, hosts, connection strings, status notes, and layout history were removed.
