@@ -1357,7 +1357,7 @@ Cũng lưu ý: `mc ls` ở cấp gốc luôn hiện `0B` cho mọi bucket vì ph
 
 Khoá root AIStor đã lộ qua ảnh chụp màn hình ngày 2026-08-18. Nó mở toàn bộ storage của cả hai môi trường, nên cần xoay vòng: sửa nội dung file nguồn được mount vào `/run/secrets/aistor_root_user` và `/run/secrets/aistor_root_password` (tìm file nguồn qua `docker inspect sti-aistor`), rồi tạo lại container `sti-aistor`. Cần một cửa sổ dừng storage ngắn — đính kèm sẽ lỗi trong lúc container khởi động lại, các chức năng khác không ảnh hưởng.
 
-# PHỤ LỤC E — Vào bốn máy chủ mà không phải gõ mật khẩu
+## PHỤ LỤC E — Vào bốn máy chủ mà không phải gõ mật khẩu
 
 Mọi lệnh trong tài liệu này đều viết dạng đầy đủ `ssh sti-admin-01@192.168.23.xxx …` và mặc định sẽ hỏi mật khẩu **mỗi lần**. Một quy trình như D.5.4 có gần hai chục lệnh, tức gõ mật khẩu gần hai chục lượt. Phụ lục này dựng cấu hình để gõ đúng một lần.
 
