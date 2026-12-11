@@ -5,7 +5,7 @@ phát triển được **giao** thực hiện tại CQTCT, từ phân loại A/B
 đồng → triển khai → nghiệm thu → hậu kiểm.
 
 > **Phạm vi tài liệu này:** mô tả đúng phần **đã triển khai** (đợt 1→6). Bước khen thưởng/nhân
-> rộng cấp Nhiệm vụ (đợt-6, `AWARD_*`) **đã ship** — xem [§9](#9-đợt-6-khen-thưởng--nhân-rộng-đã-triển-khai).
+> rộng cấp Nhiệm vụ (đợt-6, `AWARD_*`) **đã ship** — xem [§9](#9-đợt-6-giải-thưởng-nhiệm-vụ-khcn-đã-triển-khai).
 >
 > **Nguồn chân lý:** `backend/app/core/constants.py` (`TASK_STATUSES`), `backend/app/api/v1/tasks/`
 > (router), `backend/app/services/task_*_service.py` (logic) + engine dùng chung
