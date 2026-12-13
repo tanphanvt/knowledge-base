@@ -35,6 +35,12 @@ const config = {
 
   onBrokenLinks: 'throw',
 
+  // Owner decision (2026-12-11): the repository is public and holds internal
+  // infrastructure documentation (private IPs, hostnames, admin usernames,
+  // production runbooks). Keep the site out of search-engine indexes.
+  // Adds <meta name="robots" content="noindex, nofollow"> to every page.
+  noIndex: true,
+
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
