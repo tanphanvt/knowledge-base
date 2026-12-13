@@ -62,6 +62,9 @@ const config = {
         hashed: true,
         language: ['en'],
         indexBlog: false, // no blog in this site
+        // Required because noIndex is true: without this the plugin drops
+        // every page from the index and site search returns nothing.
+        forceIgnoreNoIndex: true,
         highlightSearchTermsOnTargetPage: true,
         searchResultLimits: 8,
       }),
