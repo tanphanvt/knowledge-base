@@ -46,6 +46,6 @@ npm run build
 npm run serve
 ```
 
-Then search on http://localhost:3000/knowledge-base/. If it works locally but
+Then search on `http://localhost:3000/knowledge-base/`. If it works locally but
 not live, the deploy did not publish — see
 [Site not updating](site-not-updating.md).
