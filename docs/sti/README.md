@@ -80,12 +80,12 @@ Sau khi chạy xong:
 
 | Dịch vụ | URL |
 |---------|-----|
-| Frontend | [http://localhost:5173](http://localhost:5173) |
-| API | [http://localhost:8000](http://localhost:8000) |
-| API docs (Swagger) | [http://localhost:8000/docs](http://localhost:8000/docs) |
+| Frontend | `http://localhost:5173` |
+| API | `http://localhost:8000` |
+| API docs (Swagger) | `http://localhost:8000/docs` |
 | PostgreSQL | `localhost:5432` — db `ptsc_dev`, user/pass `ptsc` |
 | MinIO (S3 API) | `localhost:9000` — bucket `ptsc-attachments`, key/secret `ptsc-local` / `ptsc-local-secret` |
-| MinIO Console | [http://localhost:9001](http://localhost:9001) |
+| MinIO Console | `http://localhost:9001` |
 
 Tài khoản demo (chỉ có ở seed `local`): `admin@ptsc.com.vn` / `password123`.
 

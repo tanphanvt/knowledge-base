@@ -9,7 +9,7 @@ Run these from the repository root.
 | Command | Does |
 | --- | --- |
 | `npm install` | Install dependencies |
-| `npm start` | Dev server with live reload, http://localhost:3000/knowledge-base/ |
+| `npm start` | Dev server with live reload at `http://localhost:3000/knowledge-base/` |
 | `npm run build` | Production build into `build/` |
 | `npm run serve` | Serve the built site locally |
 

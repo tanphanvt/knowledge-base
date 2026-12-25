@@ -70,7 +70,7 @@ You have knowledge someone else needs, and you want it on the site.
    npm start
    ```
 
-   Open http://localhost:3000/knowledge-base/ and check the page, the sidebar
+   Open `http://localhost:3000/knowledge-base/` and check the page, the sidebar
    position, and that search finds it (search uses the live build).
 
 6. **Push.**

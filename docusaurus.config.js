@@ -28,10 +28,9 @@ const config = {
   organizationName: 'tanphanvt',
   projectName: 'knowledge-base',
 
-  // GitHub Pages adds trailing slashes to URLs by default; set this
-  // explicitly so generated links match the deployed URLs.
-  // See https://docusaurus.io/docs/deployment#deploying-to-github-pages
-  trailingSlash: false,
+  // Use directory indexes and trailing-slash URLs on GitHub Pages.
+  // GitHub Pages redirects extensionless folder URLs to this form.
+  trailingSlash: true,
 
   onBrokenLinks: 'throw',
 
@@ -59,7 +58,8 @@ const config = {
       '@easyops-cn/docusaurus-search-local',
       /** @type {import("@easyops-cn/docusaurus-search-local").PluginOptions} */
       ({
-        hashed: true,
+        // A filename hash avoids query-string redirects in static servers.
+        hashed: 'filename',
         language: ['en'],
         indexBlog: false, // no blog in this site
         // Required because noIndex is true: without this the plugin drops
